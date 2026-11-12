@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
             {
             message: "User not found",
         },
+
         {
             status: 404
         }
@@ -41,6 +42,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({
             message: "User is disabled, please contact the administrator",
         },
+
         {
             status: 403
         }
@@ -90,11 +92,17 @@ export async function POST(request: NextRequest) {
         
     } else {
         return NextResponse.json({
+
             message: "Invalid password",
+
         },
+
         {
+
             status: 401
+            
         }
+
     )
     }
 
