@@ -8,7 +8,8 @@ export async function GET(request:NextRequest){
 
     if(id==null){
         return NextResponse.json({
-            message:"Product ID is required",
+            message:"Product ID is required"
+        }, {
             status:400
         })
     }
@@ -20,13 +21,15 @@ export async function GET(request:NextRequest){
     })
     if(product==null){
         return NextResponse.json({
-            message:"Product Not Found",
+            message:"Product Not Found"
+        }, {
             status:404
         })
     }
     if(product.status==ProductStatus.DELETED){
         return NextResponse.json({
-            message:"Product Not Found",
+            message:"Product Not Found"
+        }, {
             status:404
         })
     }
@@ -34,7 +37,8 @@ export async function GET(request:NextRequest){
         const hasPrivilege =await isPrivileged(request,"product:read")
         if(!hasPrivilege){
             return NextResponse.json({
-                message:"Product Not Found",
+                message:"Product Not Found"
+            }, {
                 status:404
             })
         }

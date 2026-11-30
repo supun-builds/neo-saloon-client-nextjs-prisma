@@ -150,7 +150,8 @@ export async function POST(request: NextRequest) {
     } else {
 
         return NextResponse.json({
-            message: "You Dont have Privilege to Create Product",
+            message: "You Dont have Privilege to Create Product"
+        }, {
             status: 401
         })
     }
@@ -161,7 +162,8 @@ export async function DELETE(request: NextRequest) {
     const hasPrivilege = await isPrivileged(request, "products:delete")
     if (!hasPrivilege) {
         return NextResponse.json({
-            message: "You Dont have Privilege to Delete Product",
+            message: "You Dont have Privilege to Delete Product"
+        }, {
             status: 401
         })
     }
@@ -169,7 +171,8 @@ export async function DELETE(request: NextRequest) {
         const id = request.nextUrl.searchParams.get("id")
         if (id == null) {
             return NextResponse.json({
-                message: "Product Id is required",
+                message: "Product Id is required"
+            }, {
                 status: 400
             })
         }
@@ -181,7 +184,8 @@ export async function DELETE(request: NextRequest) {
         })
         if (existingProduct == null) {
             return NextResponse.json({
-                message: "Product Not Found",
+                message: "Product Not Found"
+            }, {
                 status: 404
             })
         }
