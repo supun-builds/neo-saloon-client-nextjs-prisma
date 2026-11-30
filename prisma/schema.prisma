@@ -27,6 +27,12 @@ model User{
   orders Order[]
   paymentMade Payment[] @relation("PaymentPaidBy")
   paymentReviewed Payment[] @relation("PaymentReviewedBy")
+  appoinmentPlacedBy Appoinment[] @relation("AppoinmentPlacedBy")
+  appoinmentAssignedTo Appoinment[] @relation("AppoinmentAssignedTo")
+  appoinmentDoneBy Appoinment[] @relation("AppoinmentDoneBy")
+  
+  approvedLeaves Leave[] @relation("LeaveApprovedBy")
+  leaves Leave[] @relation("LeaveUser")
 
 }
 
@@ -111,6 +117,7 @@ enum PaymentStatus {
   PENDING
   COMPLETED
   FAILED
+  REFUNDED
 }
 enum PayementMethod{
   CARD
@@ -122,7 +129,8 @@ model Payment{
   number Int @unique @default(autoincrement())
   amount Decimal 
   orderId Int? @unique
-  reference String? @unique
+  appoinmentId Int? @unique
+  reference String? @unique @default(uuid())
   order Order? @relation(fields: [orderId], references: [id])
   status PaymentStatus @default(PENDING)
   paidByUserId String?
@@ -133,6 +141,8 @@ model Payment{
   reviewedAt DateTime?
   paidBy User? @relation("PaymentPaidBy",fields: [paidByUserId],references: [id])
   reviewedBy User? @relation("PaymentReviewedBy",fields: [reviewedByUserId],references: [id])
+  
+  appoinment Appoinment? @relation(fields: [id],references: [paymentId])
 }
 enum ServiceCategory{
   HAIR
@@ -159,6 +169,7 @@ model Service{
   variants Variant[]
   priorConsultation Boolean @default(false)
   media Media[]
+  appoinmentServices AppoinmentService[]
   
 }
 model Variant{
@@ -171,3 +182,80 @@ model Variant{
   service Service @relation(fields: [serviceId], references: [id])
 }
 
+enum AppoinmentStatus{
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model Appoinment{
+  id Int @id @default(autoincrement())
+  placedOn DateTime @default(now())
+  status AppoinmentStatus @default(PENDING)
+  paymentId String? @unique
+  placedByUserId String
+  assignedToUserId String
+  doneByUserId String
+  startTime DateTime
+  endTime DateTime
+  totalAmount Decimal
+  notes String?
+
+
+  payment Payment? 
+  appoinmentTotalAdjustment AppoinmentTotalAdjustment[]
+  
+  placedByUser User @relation("AppoinmentPlacedBy",fields: [placedByUserId], references: [id])
+  assignedToUser User @relation("AppoinmentAssignedTo",fields: [assignedToUserId], references: [id])
+  doneByUser User @relation("AppoinmentDoneBy",fields: [doneByUserId], references: [id])
+
+  appoinmentServices AppoinmentService[]
+}
+
+model AppoinmentTotalAdjustment{
+  id String @id @default(uuid())
+  appoinmentId Int
+  description String
+  
+  appoinment Appoinment @relation(fields: [appoinmentId], references: [id])
+  
+}
+
+model AppoinmentService{
+  id String @id @default(uuid())
+  appoinmentId Int
+  serviceId String
+  price Decimal
+  name String
+
+  appoinment Appoinment @relation(fields: [appoinmentId], references: [id])
+  service Service @relation(fields: [serviceId], references: [id])
+
+}
+enum LeaveStatus{
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+model Leave{
+  id String @id @default(uuid())
+  userId String
+  approvedId String?
+  startDate DateTime
+  endDate DateTime
+  reason String
+  leaveStatus LeaveStatus @default(PENDING)
+
+  user User @relation("LeaveUser",fields: [userId], references: [id])
+  approver User? @relation("LeaveApprovedBy",fields: [approvedId], references: [id])
+  
+}
+
+model Holiday{
+  id String @id @default(uuid()) 
+  name String
+  date DateTime 
+}
