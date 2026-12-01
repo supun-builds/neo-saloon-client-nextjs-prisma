@@ -90,7 +90,7 @@ model Order {
   addressLine1 String?
   addressLine2 String?
   city         String
-  postalCode   Int?
+  postalCode   String?
 
   deliveredStatus OrderDeliveryStatus @default(PENDING)
   placedByUserId  String?
@@ -99,21 +99,21 @@ model Order {
   totalAmount     Decimal
   notes           String?
 
-  items OrderItem[]
+  orderItems OrderItem[]
 
   totalAdjustments OrderTotalAdjustment[]
 }
 
 model OrderItem {
-  id        String   @id @default(uuid())
-  oderId    Int
+  id String @id @default(uuid())
+  orderId Int
   productId String
-  name      String
-  quantity  Int
-  price     Decimal
+  name String
+  price Decimal
   compareAt Decimal?
+  quantity Int
 
-  order Order @relation(fields: [oderId], references: [id])
+  order Order @relation(fields: [orderId], references: [id])
 }
 
 model OrderTotalAdjustment {
