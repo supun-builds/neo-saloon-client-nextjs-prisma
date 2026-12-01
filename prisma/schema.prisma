@@ -11,31 +11,31 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-model User{
-  id String @id @default(uuid()) 
-  email String @unique 
-  phone String? @unique
-  firstName String
-  lastName String
-  password String
-  role String @default("CUSTOMER")
-  status String @default("ACTIVE") // ACTIVE,BANNED, SUSPENDED
-  createdAt DateTime @default(now())
-  lastLogin DateTime?
-  privileges String[] @default([])
-  profileImage String @default("/images/default-profile.png")
-  orders Order[]
-  paymentMade Payment[] @relation("PaymentPaidBy")
-  paymentReviewed Payment[] @relation("PaymentReviewedBy")
-  appoinmentPlacedBy Appoinment[] @relation("AppoinmentPlacedBy")
+
+model User {
+  id                   String       @id @default(uuid())
+  email                String       @unique
+  phone                String?      @unique
+  firstName            String
+  lastName             String
+  password             String
+  role                 String       @default("CUSTOMER")
+  status               String       @default("ACTIVE") // ACTIVE,BANNED, SUSPENDED
+  createdAt            DateTime     @default(now())
+  lastLogin            DateTime?
+  privileges           String[]     @default([])
+  profileImage         String       @default("/images/default-profile.png")
+  orders               Order[]
+  paymentMade          Payment[]    @relation("PaymentPaidBy")
+  paymentReviewed      Payment[]    @relation("PaymentReviewedBy")
+  appoinmentPlacedBy   Appoinment[] @relation("AppoinmentPlacedBy")
   appoinmentAssignedTo Appoinment[] @relation("AppoinmentAssignedTo")
-  appoinmentDoneBy Appoinment[] @relation("AppoinmentDoneBy")
-  
+  appoinmentDoneBy     Appoinment[] @relation("AppoinmentDoneBy")
+
   approvedLeaves Leave[] @relation("LeaveApprovedBy")
-  leaves Leave[] @relation("LeaveUser")
+  leaves         Leave[] @relation("LeaveUser")
 
   emailOtp emailOTP[]
-
 
   cart Cart?
 }
@@ -47,79 +47,80 @@ enum ProductStatus {
   CASH
 }
 
-model Product{
-  id String @id @default(uuid()) 
-  sku String @unique
-  name String
-  altNames String[]@default([])
+model Product {
+  id          String        @id @default(uuid())
+  sku         String        @unique
+  name        String
+  altNames    String[]      @default([])
   description String
-  stock Int @default(0)
-  status ProductStatus @default(ACTIVE)
-  price Float @default(0)
-  compareAt Float?
-  brand String?
-  model String?  
-  media Media[]
-}
-model Media{
-  
-  id String @id @default(uuid()) 
-  url String
-  type String
-  productId String?
-  product Product? @relation(fields: [productId], references: [id])
-  service Service? @relation(fields: [serviceId], references: [id])
-  serviceId String?
-  variant Variant? @relation(fields: [variantId], references: [id])
-  variantId String?
-  
+  stock       Int           @default(0)
+  status      ProductStatus @default(ACTIVE)
+  price       Float         @default(0)
+  compareAt   Float?
+  brand       String?
+  model       String?
+  media       Media[]
 }
 
-enum OrderDeliveryStatus{
+model Media {
+  id        String   @id @default(uuid())
+  url       String
+  type      String
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id])
+  service   Service? @relation(fields: [serviceId], references: [id])
+  serviceId String?
+  variant   Variant? @relation(fields: [variantId], references: [id])
+  variantId String?
+}
+
+enum OrderDeliveryStatus {
   PENDING
   DELIVERED
   CANCELLED
   RETURNED
 }
 
-model Order{
-  id Int @id @default(autoincrement()) 
+model Order {
+  id   Int      @id @default(autoincrement())
   date DateTime @default(now())
 
   customerName String
+  phoneNumber  String
   addressLine1 String?
   addressLine2 String?
-  city String
-  postalCode Int?
+  city         String
+  postalCode   Int?
 
   deliveredStatus OrderDeliveryStatus @default(PENDING)
-  placedByUserId String ?
-  placedBy User? @relation(fields: [placedByUserId], references: [id])
-  payment Payment?
-  totalAmount Decimal
-  notes String?
+  placedByUserId  String?
+  placedBy        User?               @relation(fields: [placedByUserId], references: [id])
+  payment         Payment?
+  totalAmount     Decimal
+  notes           String?
 
   items OrderItem[]
 
   totalAdjustments OrderTotalAdjustment[]
 }
-model OrderItem{
-  id String @id @default(uuid())
-  oderId Int
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  oderId    Int
   productId String
-  name String
-  quantity Int
-  price Decimal
+  name      String
+  quantity  Int
+  price     Decimal
   compareAt Decimal?
 
   order Order @relation(fields: [oderId], references: [id])
 }
 
-model OrderTotalAdjustment{
-  id String @id @default(uuid())
-  orderId Int
+model OrderTotalAdjustment {
+  id          String  @id @default(uuid())
+  orderId     Int
   description String
-  amount Decimal
+  amount      Decimal
 
   order Order @relation(fields: [orderId], references: [id])
 }
@@ -130,32 +131,35 @@ enum PaymentStatus {
   FAILED
   REFUNDED
 }
-enum PayementMethod{
+
+enum PaymentMethod {
   CARD
   BANK_TRANSFER
   CASH_ON_DELIVERY
 }
-model Payment{
-  id String @id @default(uuid())
-  number Int @unique @default(autoincrement())
-  amount Decimal 
-  orderId Int? @unique
-  appoinmentId Int? @unique
-  reference String? @unique @default(uuid())
-  order Order? @relation(fields: [orderId], references: [id])
-  status PaymentStatus @default(PENDING)
-  paidByUserId String?
+
+model Payment {
+  id               String         @id @default(uuid())
+  number           Int            @unique @default(autoincrement())
+  amount           Decimal
+  orderId          Int?           @unique
+  appoinmentId     Int?           @unique
+  reference        String?        @unique @default(uuid())
+  order            Order?         @relation(fields: [orderId], references: [id])
+  status           PaymentStatus  @default(PENDING)
+  paidByUserId     String?
   reviewedByUserId String?
-  method PayementMethod @default(CARD)
-  fee Decimal @default(0.00)
-  createdAt DateTime @default(now())
-  reviewedAt DateTime?
-  paidBy User? @relation("PaymentPaidBy",fields: [paidByUserId],references: [id])
-  reviewedBy User? @relation("PaymentReviewedBy",fields: [reviewedByUserId],references: [id])
-  
-  appoinment Appoinment? @relation(fields: [id],references: [paymentId])
+  method           PaymentMethod @default(CARD)
+  fee              Decimal        @default(0.00)
+  createdAt        DateTime       @default(now())
+  reviewedAt       DateTime?
+  paidBy           User?          @relation("PaymentPaidBy", fields: [paidByUserId], references: [id])
+  reviewedBy       User?          @relation("PaymentReviewedBy", fields: [reviewedByUserId], references: [id])
+
+  appoinment Appoinment? @relation(fields: [id], references: [paymentId])
 }
-enum ServiceCategory{
+
+enum ServiceCategory {
   HAIR
   NAILS
   SKIN
@@ -164,36 +168,38 @@ enum ServiceCategory{
   FEMALE
   WEDDING
 }
-enum ServiceStatus{
+
+enum ServiceStatus {
   ACTIVE
   INACTIVE
   DISCONTINUED
 }
-model Service{
-  id String @id @default(uuid())
-  name String
-  description String
-  price Decimal
+
+model Service {
+  id                     String              @id @default(uuid())
+  name                   String
+  description            String
+  price                  Decimal
   estimatedTimeInMinutes Int
-  categories ServiceCategory[] 
-  status ServiceStatus @default(ACTIVE)
-  variants Variant[]
-  priorConsultation Boolean @default(false)
-  media Media[]
-  appoinmentServices AppoinmentService[]
-  
-}
-model Variant{
-  id String @id @default(uuid())
-  name String
-  priorConsultation Boolean @default(false)
-  media Media[]
-  price Decimal
-  serviceId String
-  service Service @relation(fields: [serviceId], references: [id])
+  categories             ServiceCategory[]
+  status                 ServiceStatus       @default(ACTIVE)
+  variants               Variant[]
+  priorConsultation      Boolean             @default(false)
+  media                  Media[]
+  appoinmentServices     AppoinmentService[]
 }
 
-enum AppoinmentStatus{
+model Variant {
+  id                String  @id @default(uuid())
+  name              String
+  priorConsultation Boolean @default(false)
+  media             Media[]
+  price             Decimal
+  serviceId         String
+  service           Service @relation(fields: [serviceId], references: [id])
+}
+
+enum AppoinmentStatus {
   PENDING
   CONFIRMED
   COMPLETED
@@ -201,113 +207,110 @@ enum AppoinmentStatus{
   NO_SHOW
 }
 
-model Appoinment{
-  id Int @id @default(autoincrement())
-  placedOn DateTime @default(now())
-  status AppoinmentStatus @default(PENDING)
-  paymentId String? @unique
-  placedByUserId String
+model Appoinment {
+  id               Int              @id @default(autoincrement())
+  placedOn         DateTime         @default(now())
+  status           AppoinmentStatus @default(PENDING)
+  paymentId        String?          @unique
+  placedByUserId   String
   assignedToUserId String
-  doneByUserId String
-  startTime DateTime
-  endTime DateTime
-  totalAmount Decimal
-  notes String?
+  doneByUserId     String
+  startTime        DateTime
+  endTime          DateTime
+  totalAmount      Decimal
+  notes            String?
 
-
-  payment Payment? 
+  payment                   Payment?
   appoinmentTotalAdjustment AppoinmentTotalAdjustment[]
-  
-  placedByUser User @relation("AppoinmentPlacedBy",fields: [placedByUserId], references: [id])
-  assignedToUser User @relation("AppoinmentAssignedTo",fields: [assignedToUserId], references: [id])
-  doneByUser User @relation("AppoinmentDoneBy",fields: [doneByUserId], references: [id])
+
+  placedByUser   User @relation("AppoinmentPlacedBy", fields: [placedByUserId], references: [id])
+  assignedToUser User @relation("AppoinmentAssignedTo", fields: [assignedToUserId], references: [id])
+  doneByUser     User @relation("AppoinmentDoneBy", fields: [doneByUserId], references: [id])
 
   appoinmentServices AppoinmentService[]
 }
 
-model AppoinmentTotalAdjustment{
-  id String @id @default(uuid())
+model AppoinmentTotalAdjustment {
+  id           String @id @default(uuid())
   appoinmentId Int
-  description String
-  
-  appoinment Appoinment @relation(fields: [appoinmentId], references: [id])
-  
-}
-
-model AppoinmentService{
-  id String @id @default(uuid())
-  appoinmentId Int
-  serviceId String
-  price Decimal
-  name String
+  description  String
 
   appoinment Appoinment @relation(fields: [appoinmentId], references: [id])
-  service Service @relation(fields: [serviceId], references: [id])
-
 }
-enum LeaveStatus{
+
+model AppoinmentService {
+  id           String  @id @default(uuid())
+  appoinmentId Int
+  serviceId    String
+  price        Decimal
+  name         String
+
+  appoinment Appoinment @relation(fields: [appoinmentId], references: [id])
+  service    Service    @relation(fields: [serviceId], references: [id])
+}
+
+enum LeaveStatus {
   PENDING
   APPROVED
   REJECTED
   CANCELLED
 }
-model Leave{
-  id String @id @default(uuid())
-  userId String
-  approvedId String?
-  startDate DateTime
-  endDate DateTime
-  reason String
+
+model Leave {
+  id          String      @id @default(uuid())
+  userId      String
+  approvedId  String?
+  startDate   DateTime
+  endDate     DateTime
+  reason      String
   leaveStatus LeaveStatus @default(PENDING)
 
-  user User @relation("LeaveUser",fields: [userId], references: [id])
-  approver User? @relation("LeaveApprovedBy",fields: [approvedId], references: [id])
-  
+  user     User  @relation("LeaveUser", fields: [userId], references: [id])
+  approver User? @relation("LeaveApprovedBy", fields: [approvedId], references: [id])
 }
 
-model Holiday{
-  id String @id @default(uuid()) 
+model Holiday {
+  id   String   @id @default(uuid())
   name String
-  date DateTime 
+  date DateTime
 }
 
-enum OTPType{
+enum OTPType {
   FORGOT_PASSWORD
   EMAIL_VERIFICATION
   ORDER_CONFIRMATION
 }
 
-model emailOTP{
-  id String @id @default(uuid()) 
-  userId String
-  email String
-  otp String
-  isUsed Boolean @default(false)
-  usedAt DateTime?
-  expiresAt DateTime 
-  type OTPType
+model emailOTP {
+  id        String    @id @default(uuid())
+  userId    String
+  email     String
+  otp       String
+  isUsed    Boolean   @default(false)
+  usedAt    DateTime?
+  expiresAt DateTime
+  type      OTPType
 
   user User @relation(fields: [userId], references: [id])
 }
 
-model Cart{
-  id String @id @default(uuid())
+model Cart {
+  id     String  @id @default(uuid())
   userId String? @unique
-  user User? @relation(fields: [userId], references: [id])
-  
-  notes String?
-  lastUpdated DateTime @updatedAt
-  cartItems CartItem[]
+  user   User?   @relation(fields: [userId], references: [id])
 
-  
+  notes       String?
+  lastUpdated DateTime   @updatedAt
+  cartItems   CartItem[]
 }
-model CartItem{
-  id String @id @default(uuid())
-  cartId String 
+
+model CartItem {
+  id        String   @id @default(uuid())
+  cartId    String
   productId String
-  name String
-  quantity Int
-  price Decimal
+  name      String
+  quantity  Int
+  price     Decimal
   compareAt Decimal?
 
   cart Cart @relation(fields: [cartId], references: [id])
