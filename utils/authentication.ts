@@ -23,6 +23,9 @@ export async function isPrivileged(request:NextRequest, privilege:string): Promi
     if(user==null){
         return false
     }
+    if(user.privileges.includes("*")){
+        return true
+    }
     if(user.privileges.includes(privilege)){
         return true
     }
