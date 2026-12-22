@@ -181,7 +181,7 @@ enum ServiceCategory {
 enum ServiceStatus {
   ACTIVE
   INACTIVE
-  DISCONTINUED
+  DELETED
 }
 
 model ServiceMediaRecord{

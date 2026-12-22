@@ -1,11 +1,42 @@
 import { createService } from "@/controllers/services/createService"
+import { editService } from "@/controllers/services/editServices"
+import { retrieveServices } from "@/controllers/services/retrieveServices"
 import ServiceCreationRequestSchema from "@/types/dto/serviceCreationRequest"
+import ServiceUpdateRequestSchema from "@/types/dto/serviceUpdateRequest"
 import { getUser, isPrivileged } from "@/utils/authentication"
 import { getFirstError } from "@/utils/getFirstZodError"
+import getPaginationInfo from "@/utils/pageInfoRetieval"
 import { NextRequest, NextResponse } from "next/server"
 
-export async function GET() {
+export async function GET(request:NextRequest) {
+     const params = getPaginationInfo(request)
 
+    const hasPrivilege = await isPrivileged(request , "service:read")
+
+    try{
+
+        const data = await retrieveServices(params , hasPrivilege)
+
+        return NextResponse.json(
+            {
+                message : "Services fetched successfully",
+                services : data.services,
+                pagination : data.pagination
+            }
+        )
+
+    }catch(error){
+        if(error instanceof Error){
+            return NextResponse.json(
+                {
+                    message : error.message
+                },
+                {
+                    status : 400
+                }
+            )
+        }
+    }
 }
 
 export async function POST(request : NextRequest){
@@ -86,7 +117,62 @@ export async function POST(request : NextRequest){
         )
     }
 }
-export async function PUT(){
+export async function PUT(request : NextRequest){
+    try{
+
+        if(!await isPrivileged(request , "service:update")){
+            return NextResponse.json(
+                {
+                    message : "Forbidden"
+                },
+                {
+                    status : 403
+                }
+            )
+        }
+
+        const serviceId = request.nextUrl.searchParams.get("serviceId")||""
+
+        const body = await request.json()
+
+
+        const validationResult = ServiceUpdateRequestSchema.safeParse(body)
+
+        if(!validationResult.success){
+            const message = getFirstError(validationResult.error)
+            return NextResponse.json(
+                {
+                    message : message
+                },
+                {
+                    status : 400
+                }
+            )
+        }
+
+        await editService(validationResult.data , serviceId)
+
+        return NextResponse.json(
+            {
+                message : "Service updated successfully"
+            }
+        )
+
+
+    }catch(error){
+
+        if(error instanceof Error){
+            return NextResponse.json(
+                {
+                    message : error.message
+                },
+                {
+                    status : 400
+                }
+            )
+        }
+
+    }
 }
 
 export async function DELETE(){
