@@ -1,4 +1,5 @@
 import { createService } from "@/controllers/services/createService"
+import deleteService from "@/controllers/services/deleteService"
 import { editService } from "@/controllers/services/editServices"
 import { retrieveServices } from "@/controllers/services/retrieveServices"
 import ServiceCreationRequestSchema from "@/types/dto/serviceCreationRequest"
@@ -175,6 +176,44 @@ export async function PUT(request : NextRequest){
     }
 }
 
-export async function DELETE(){
+export async function DELETE(request : NextRequest){
+     try{
+
+        if(!await isPrivileged(request , "service:delete")){
+            return NextResponse.json(
+                {
+                    message : "Forbidden"
+                },
+                {
+                    status : 403
+                }
+            )
+        }
+
+        const serviceId = request.nextUrl.searchParams.get("serviceId")||""
+
+        await deleteService(serviceId)
+
+        return NextResponse.json(
+            {
+                message : "Service deleted successfully"
+            }
+        )
+
+
+    }catch(error){
+
+        if(error instanceof Error){
+            return NextResponse.json(
+                {
+                    message : error.message
+                },
+                {
+                    status : 400
+                }
+            )
+        }
+    }  
+    
 
 }
