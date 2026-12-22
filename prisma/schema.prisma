@@ -61,6 +61,11 @@ model Product {
   model       String?
   media       Media[]
 }
+enum MediaType {
+  IMAGE
+  VIDEO
+  PDF
+}
 
 model Media {
   id        String   @id @default(uuid())
