@@ -1,5 +1,6 @@
 import { ProductStatus } from "@/app/generated/prisma/enums";
 import {z} from "zod";
+import { MediaArraySchema } from "./productCreationRequest";
 
 const ProductStatusEnum = z.enum(ProductStatus)
 const MediaTypeEnum = z.enum(["IMAGE","VIDEO"])
@@ -15,10 +16,7 @@ const ProductUpdateRequestSchema= z.object({
     compareAt:z.number().min(0).optional(),
     brand:z.string().max(100).optional(),
     model:z.string().max(100).optional(),
-    media:z.array(z.object({
-        url:z.url(),
-        type:MediaTypeEnum,
-    })).default([])
+    mediaIds:z.array(z.string()).default([]),
     
 })
 
