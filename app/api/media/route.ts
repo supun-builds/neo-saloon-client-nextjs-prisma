@@ -92,9 +92,11 @@ export async function GET(request: NextRequest) {
             const { data, error } = await supabase.storage.from("media").createSignedUrl(media.url, 3600)
 
             if(error){
+                console.error("Error generating signed URL:", error)
                 return NextResponse.json(
                     {
-                        message : "Error generating signed URL"
+                        message : "Error generating signed URL",
+                        error : error.message
                     },
                     {
                         status : 500
@@ -117,6 +119,14 @@ export async function GET(request: NextRequest) {
         }
 
     }catch(error){
-
+        console.error("Error fetching media:", error)
+        return NextResponse.json(
+            {
+                message : "Internal Server Error"
+            },
+            {
+                status : 500
+            }
+        )
     }
 }

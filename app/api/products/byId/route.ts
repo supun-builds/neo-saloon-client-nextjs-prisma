@@ -17,6 +17,16 @@ export async function GET(request:NextRequest){
     const product = await prisma.product.findUnique({
         where:{
             id:id
+        },
+        include:{
+            media:{
+                orderBy:{
+                    index:"asc"
+                },
+                include:{
+                    media:true
+                }
+            }
         }
     })
     if(product==null){
@@ -34,7 +44,7 @@ export async function GET(request:NextRequest){
         })
     }
     if(product.status==ProductStatus.INACTIVE){
-        const hasPrivilege =await isPrivileged(request,"product:read")
+        const hasPrivilege =await isPrivileged(request,"products:read")
         if(!hasPrivilege){
             return NextResponse.json({
                 message:"Product Not Found"

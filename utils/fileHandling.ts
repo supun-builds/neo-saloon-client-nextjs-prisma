@@ -50,11 +50,17 @@ export async function uploadFileToSupabase(file: File) {
 	const uniqueFileName = randomUUID() + "-" + (file as File).name;
 
 	try {
-		await supabase.storage.from("media").upload(uniqueFileName, file as File, {
+		const { error } = await supabase.storage.from("media").upload(uniqueFileName, file as File, {
 			contentType: (file as File).type,
 			upsert: false,
 		});
+		if (error) {
+			throw new FileUploadError("Error uploading file to Supabase: " + error.message);
+		}
 	} catch (error) {
+		if (error instanceof FileUploadError) {
+			throw error;
+		}
 		if (error instanceof Error) {
 			throw new FileUploadError("Error uploading file to Supabase: " + error.message);
 		}
