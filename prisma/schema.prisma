@@ -192,14 +192,7 @@ enum ServiceStatus {
   DELETED
 }
 
-model ServiceMediaRecord{
-  id String @id @default(uuid())
-  serviceId String
-  mediaId String
-  index Int
-  service Service @relation(fields : [serviceId], references: [id])
-  media Media @relation(fields : [mediaId], references: [id])
-}
+
 model VariantMediaRecord{
   id String @id @default(uuid())
   variantId String
@@ -208,6 +201,15 @@ model VariantMediaRecord{
   variant Variant @relation(fields : [variantId], references: [id])
   media Media @relation(fields : [mediaId], references: [id])
 }
+model ServiceMediaRecord{
+  id String @id @default(uuid())
+  serviceId String
+  mediaId String
+  index Int
+  service Service @relation(fields : [serviceId], references: [id])
+  media Media @relation(fields : [mediaId], references: [id])
+}
+
 model Service {
   id                     String              @id @default(uuid())
   name                   String
